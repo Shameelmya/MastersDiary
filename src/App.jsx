@@ -61,6 +61,9 @@ const IconRefresh = ({ size = 20, className = "" }) => (
 const IconLink = ({ size = 20, className = "" }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
 );
+const IconMapPin = ({ size = 20, className = "" }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+);
 
 const IconMic = ({ size = 20, className = "" }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
@@ -70,12 +73,12 @@ const IconSettings = ({ size = 20, className = "" }) => (
 );
 
 const firebaseConfig = {
-  apiKey: "AIzaSyB-944yLcCXCT_ZPuvsSTRroNV-Gxdiw3c",
-  authDomain: "km-shaji-diary.firebaseapp.com",
-  projectId: "km-shaji-diary",
-  storageBucket: "km-shaji-diary.firebasestorage.app",
-  messagingSenderId: "205371244740",
-  appId: "1:205371244740:web:9e86b088a0ad93f83cc991"
+  apiKey: "AIzaSyA36PRsmAS8b2foE0JwVxK-VFazetbf-Dg",
+  authDomain: "mla-s-day.firebaseapp.com",
+  projectId: "mla-s-day",
+  storageBucket: "mla-s-day.firebasestorage.app",
+  messagingSenderId: "863657133000",
+  appId: "1:863657133000:web:63657f493885d409d936fd"
 };
 
 const firebaseApp = initializeApp(firebaseConfig);
@@ -160,7 +163,7 @@ const LoginCover = () => {
     
     let isValid = false;
     if (selectedRole === ROLES.PS_EDIT) {
-      if (password === 'shaji@123') isValid = true;
+      if (password === 'razak@123') isValid = true;
     } else if (selectedRole === ROLES.PS_VIEW && selectedStaff) {
       if (password === selectedStaff.password) isValid = true;
     }
@@ -184,10 +187,10 @@ const LoginCover = () => {
           <div className="absolute inset-0 bg-black/10"></div>
           <div className="relative z-10">
             <div className="w-40 h-40 rounded-full mx-auto mb-3 overflow-hidden bg-transparent">
-              <img src="/minister.png" alt="Minister" className="w-full h-full object-cover" />
+              <img src="/minister.png" alt="MLA" className="w-full h-full object-cover" />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-white drop-shadow-md">Minister's Day</h1>
-            <p className="text-amber-100/90 mt-1 text-[13px] font-medium tracking-wide">KM Shaji - Hon. LSGD Minister, Keralam</p>
+            <h1 className="text-2xl font-bold tracking-tight text-white drop-shadow-md">Master's Diary</h1>
+            <p className="text-amber-100/90 mt-1 text-[13px] font-medium tracking-wide">MA Razak Master - MLA</p>
           </div>
         </div>
         
@@ -349,6 +352,7 @@ const ProgramForm = ({ initialData, onSubmit, onCancel, isSaving }) => {
   const [coName, setCoName] = useState(initialData?.coName || '');
   const [contactNumber, setContactNumber] = useState(initialData?.contactNumber || '');
   const [link, setLink] = useState(initialData?.link || '');
+  const [locationLink, setLocationLink] = useState(initialData?.locationLink || '');
   const [priority, setPriority] = useState(initialData?.priority || 'medium');
 
   const handleSubmit = (e) => {
@@ -370,6 +374,7 @@ const ProgramForm = ({ initialData, onSubmit, onCancel, isSaving }) => {
       coName: coName.trim(),
       contactNumber: contactNumber.trim(),
       link: entryMode === 'todo' ? link.trim() : null,
+      locationLink: entryMode === 'schedule' ? locationLink.trim() : null,
       priority 
     });
   };
@@ -508,6 +513,24 @@ const ProgramForm = ({ initialData, onSubmit, onCancel, isSaving }) => {
           />
         </div>
       </div>
+
+      {entryMode === 'schedule' && (
+        <div className="animate-in fade-in duration-300">
+          <label className="block text-sm font-medium text-stone-700 mb-1.5">Location (Google Maps Link) <span className="text-stone-400 font-normal">(Optional)</span></label>
+          <div className="relative">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400">
+              <IconMapPin size={16} />
+            </div>
+            <input
+              type="url"
+              value={locationLink}
+              onChange={(e) => setLocationLink(e.target.value)}
+              className="w-full pl-10 pr-4 py-3 rounded-xl border border-stone-200 focus:border-[#4a3b32] focus:ring-1 focus:ring-[#4a3b32] outline-none transition-all"
+              placeholder="https://maps.google.com/..."
+            />
+          </div>
+        </div>
+      )}
 
       {/* Link Selection (Only for To-Do) */}
       {entryMode === 'todo' && (
@@ -956,7 +979,20 @@ const PrintModal = ({ isOpen, onClose, onPrint, viewMode, currentDate, programsC
                           </div>
                           <div className="flex-1 min-w-0">
                             <p className={`text-sm font-medium truncate ${selectedIds.includes(p.id) ? 'text-stone-900' : 'text-stone-500'}`}>{p.eventName}</p>
-                            {viewMode === 'schedule' && <p className={`text-xs mt-0.5 ${selectedIds.includes(p.id) ? 'text-stone-500' : 'text-stone-400'}`}>{displayTime}</p>}
+                            {viewMode === 'schedule' && (
+                              <div className={`text-xs mt-0.5 flex items-center gap-2 ${selectedIds.includes(p.id) ? 'text-stone-500' : 'text-stone-400'}`}>
+                                <span>{displayTime}</span>
+                                {p.priority && (
+                                  <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider ${
+                                    p.priority === 'high' ? 'bg-red-50 text-red-600 border border-red-100' :
+                                    p.priority === 'medium' ? 'bg-amber-50 text-amber-700 border border-amber-200' :
+                                    'bg-green-50 text-green-700 border border-green-200'
+                                  }`}>
+                                    {p.priority} Priority
+                                  </span>
+                                )}
+                              </div>
+                            )}
                           </div>
                         </label>
                       );
@@ -1050,35 +1086,43 @@ const ProgramCard = ({ program }) => {
       
       {/* Priority Indicator strip on the left */}
       {permissions.canViewPriority && (
-        <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${
-          program.completed ? 'bg-stone-200' :
-          priorityName === 'high' ? 'bg-red-400' :
-          priorityName === 'medium' ? 'bg-amber-500' : 'bg-green-400'
+        <div className={`absolute left-0 top-0 bottom-0 w-[74px] sm:w-[88px] ${
+          program.completed ? 'bg-stone-100' :
+          priorityName === 'high' ? 'bg-[#c24141]' :
+          priorityName === 'medium' ? 'bg-[#d97706]' : 'bg-[#208f5a]'
         }`}></div>
       )}
 
       {/* Time / Type Column */}
-      <div className="w-16 sm:w-20 flex-shrink-0 pl-1 text-center sm:text-left flex flex-col justify-center items-center sm:items-start pt-1">
+      <div className={`w-[74px] sm:w-[88px] flex-shrink-0 text-center sm:text-left flex flex-col justify-center items-center sm:items-start pt-1 relative z-10 pl-2 sm:pl-3 ${
+        permissions.canViewPriority && !program.completed ? 'text-white' : ''
+      }`}>
         {isTodo ? (
           <div className={`w-8 h-8 rounded-full flex items-center justify-center ${program.completed ? 'bg-stone-100 text-stone-300' : 'bg-amber-50 text-amber-700'}`}>
             <IconBookOpen size={16} />
           </div>
         ) : program.time ? (
           <>
-            <span className={`text-base sm:text-lg font-bold tracking-tight ${program.completed ? 'text-stone-400' : 'text-stone-800'}`}>
+            <span className={`text-base sm:text-lg font-bold tracking-tight ${
+              program.completed ? 'text-stone-400' : 
+              permissions.canViewPriority && !program.completed ? 'text-white' : 'text-stone-800'
+            }`}>
               {displayTime}
             </span>
-            <span className={`text-xs font-semibold ${program.completed ? 'text-stone-400' : 'text-amber-800'}`}>
+            <span className={`text-xs font-semibold ${
+              program.completed ? 'text-stone-400' : 
+              permissions.canViewPriority && !program.completed ? 'text-white/90' : 'text-amber-800'
+            }`}>
               {ampm}
             </span>
           </>
         ) : (
-          <span className="text-stone-300 text-xl font-light pl-2">—</span>
+          <span className={`text-xl font-light pl-2 ${permissions.canViewPriority && !program.completed ? 'text-white/50' : 'text-stone-300'}`}>—</span>
         )}
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 min-w-0 pt-1">
+      <div className="flex-1 min-w-0 pt-1 relative z-10 pl-3 sm:pl-4">
         
         <p className={`text-base sm:text-[17px] font-medium leading-snug whitespace-pre-wrap break-words ${
           program.completed ? 'text-stone-500 line-through decoration-stone-300' : 'text-stone-900'
@@ -1164,27 +1208,40 @@ const ProgramCard = ({ program }) => {
             </>
           )}
           
-          {permissions.canComplete && (
-            <button 
-              onClick={handleToggle}
-              disabled={isUpdating}
-              className={`p-1.5 rounded-full transition-all focus:outline-none ${
-                program.completed 
-                  ? 'text-green-600 hover:bg-green-50' 
-                  : 'text-stone-300 hover:text-stone-500 hover:bg-stone-100'
-              }`}
-            >
-              {isUpdating ? (
-                <div className="w-5 h-5 sm:w-6 sm:h-6 border-2 border-stone-300 border-t-stone-600 rounded-full animate-spin" />
-              ) : program.completed ? (
-                <IconCheckCircle size={22} className="sm:w-6 sm:h-6" />
-              ) : (
-                <IconCircle size={22} className="sm:w-6 sm:h-6" />
-              )}
-            </button>
+          {isTodo ? (
+            permissions.canComplete && (
+              <button 
+                onClick={handleToggle}
+                disabled={isUpdating}
+                className={`p-1.5 rounded-full transition-all focus:outline-none ${
+                  program.completed 
+                    ? 'text-green-600 hover:bg-green-50' 
+                    : 'text-stone-300 hover:text-stone-500 hover:bg-stone-100'
+                }`}
+              >
+                {isUpdating ? (
+                  <div className="w-5 h-5 sm:w-6 sm:h-6 border-2 border-stone-300 border-t-stone-600 rounded-full animate-spin" />
+                ) : program.completed ? (
+                  <IconCheckCircle size={22} className="sm:w-6 sm:h-6" />
+                ) : (
+                  <IconCircle size={22} className="sm:w-6 sm:h-6" />
+                )}
+              </button>
+            )
+          ) : (
+            program.locationLink && (
+              <a 
+                href={program.locationLink.startsWith('http') ? program.locationLink : `https://${program.locationLink}`} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="p-1.5 rounded-full transition-all focus:outline-none text-stone-700 hover:text-stone-900 hover:bg-stone-100 block"
+              >
+                <IconMapPin size={22} className="sm:w-6 sm:h-6" />
+              </a>
+            )
           )}
           
-          {!permissions.canComplete && program.completed && (
+          {!permissions.canComplete && program.completed && isTodo && (
             <div className="p-1.5">
               <IconCheckCircle size={20} className="text-green-600" />
             </div>
@@ -1298,7 +1355,7 @@ const SettingsModal = ({ isOpen, onClose }) => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `km-shaji-backup-${getLocalDateString(new Date())}.json`;
+      a.download = `ma-razak-master-backup-${getLocalDateString(new Date())}.json`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (error) {
@@ -1589,16 +1646,16 @@ const MainApp = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   
-  const [activeScreen, setActiveScreen] = useState(() => localStorage.getItem('shaji_activeScreen') || 'main');
-  const [viewMode, setViewMode] = useState(() => localStorage.getItem('shaji_viewMode') || 'schedule'); // 'schedule' | 'todo'
+  const [activeScreen, setActiveScreen] = useState(() => localStorage.getItem('razak_activeScreen') || 'main');
+  const [viewMode, setViewMode] = useState(() => localStorage.getItem('razak_viewMode') || 'schedule'); // 'schedule' | 'todo'
   const [sortBy, setSortBy] = useState('time');
   
   useEffect(() => {
-    localStorage.setItem('shaji_activeScreen', activeScreen);
+    localStorage.setItem('razak_activeScreen', activeScreen);
   }, [activeScreen]);
 
   useEffect(() => {
-    localStorage.setItem('shaji_viewMode', viewMode);
+    localStorage.setItem('razak_viewMode', viewMode);
   }, [viewMode]);
   
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -1820,7 +1877,7 @@ const MainApp = () => {
         
         const opt = {
           margin:       15,
-          filename:     `KM_Shaji_${config.viewMode === 'todo' ? 'ToDo' : 'Schedule'}_${dateStr}.pdf`,
+          filename:     `MA_Razak_Master_${config.viewMode === 'todo' ? 'ToDo' : 'Schedule'}_${dateStr}.pdf`,
           image:        { type: 'jpeg', quality: 1 },
           html2canvas:  { scale: 2, useCORS: true, logging: false },
           jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
@@ -2003,11 +2060,11 @@ User said: "${transcript}"`
             {/* Identity (Left) */}
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full flex items-center justify-center shadow-inner overflow-hidden border-2 border-[#4a3b32]/20">
-                <img src="/minister.png" alt="Minister" className="w-full h-full object-cover" />
+                <img src="/minister.png" alt="MLA" className="w-full h-full object-cover" />
               </div>
               <div className="leading-tight hidden md:block">
-                <h1 className="font-semibold text-sm text-stone-900 tracking-tight">Minister's Day</h1>
-                <p className="text-[10px] text-stone-500 font-medium">KM Shaji - LSGD</p>
+                <h1 className="font-semibold text-sm text-stone-900 tracking-tight">Master's Diary</h1>
+                <p className="text-[10px] text-stone-500 font-medium">MA Razak Master - MLA</p>
               </div>
             </div>
 
@@ -2118,13 +2175,7 @@ User said: "${transcript}"`
               {displayPrograms.length > 0 && <span className="ml-1 text-stone-400">({displayPrograms.filter(p => p.completed).length} completed)</span>}
             </div>
 
-            <button
-              onClick={() => openModal('#incharge', setIsInChargeOpen)}
-              className="flex items-center h-6 px-3 bg-[#4a3b32]/10 border border-[#4a3b32]/20 rounded-full shadow-sm hover:bg-[#4a3b32]/20 transition-colors text-[10px] font-medium text-[#4a3b32] mx-auto"
-            >
-              <IconUser size={12} className="mr-1" />
-              In Charge
-            </button>
+            {/* In Charge button removed */}
 
             {permissions.canViewPriority && displayPrograms.length > 0 && viewMode === 'schedule' && (
               <button
@@ -2336,8 +2387,8 @@ User said: "${transcript}"`
           <div className="w-[640px] mx-auto bg-white text-black p-8 font-sans" id="pdf-export-content">
             {/* Main Header */}
             <div className="mb-4 flex flex-col items-center border-b border-stone-200 pb-4">
-              <h1 className="text-3xl font-bold tracking-tight text-[#4a3b32] mb-1.5">KM Shaji</h1>
-              <h2 className="text-base font-normal text-stone-600 mb-1">Hon. LSG Department Minister</h2>
+              <h1 className="text-3xl font-bold tracking-tight text-[#4a3b32] mb-1.5">MA Razak Master</h1>
+              <h2 className="text-base font-normal text-stone-600 mb-1">MLA</h2>
               <h3 className="text-lg font-bold text-stone-900">
                 {printConfig.viewMode === 'todo' ? 'To-Do List' : 'Programme Schedule'}
               </h3>
@@ -2361,51 +2412,7 @@ User said: "${transcript}"`
                     </div>
                   </div>
 
-                  {/* PA and Gunman details */}
-                  {printConfig.viewMode === 'schedule' && inCharge && (inCharge.pa?.name || inCharge.gunman?.name) && (
-                    <div style={{ marginBottom: '16px' }}>
-                      <table style={{ margin: '0 auto', textAlign: 'left', borderSpacing: '0', borderCollapse: 'separate' }}>
-                        <tbody>
-                          {inCharge.pa?.name && (
-                            <tr>
-                              <td style={{ paddingRight: '24px', verticalAlign: 'baseline', paddingBottom: '4px' }}>
-                                <div style={{ display: 'flex', alignItems: 'baseline' }}>
-                                  <span style={{ fontWeight: 'normal', color: '#292524', fontSize: '12px', marginRight: '4px' }}>PA in Charge : </span>
-                                  <span style={{ fontWeight: 'bold', fontSize: '15px', color: '#44403c', lineHeight: 1 }}>{inCharge.pa.name}</span>
-                                </div>
-                              </td>
-                              {inCharge.pa.phone && (
-                                <td style={{ verticalAlign: 'baseline', paddingBottom: '4px' }}>
-                                  <div style={{ display: 'flex', alignItems: 'baseline' }}>
-                                    <span style={{ fontWeight: 'normal', color: '#292524', fontSize: '12px', marginRight: '4px' }}>Phone : </span>
-                                    <a href={`tel:${inCharge.pa.phone}`} style={{ color: '#2563eb', textDecoration: 'none', fontWeight: 'bold', fontSize: '15px', lineHeight: 1 }}>{inCharge.pa.phone}</a>
-                                  </div>
-                                </td>
-                              )}
-                            </tr>
-                          )}
-                          {inCharge.gunman?.name && (
-                            <tr>
-                              <td style={{ paddingRight: '24px', verticalAlign: 'baseline' }}>
-                                <div style={{ display: 'flex', alignItems: 'baseline' }}>
-                                  <span style={{ fontWeight: 'normal', color: '#292524', fontSize: '12px', marginRight: '4px' }}>Gun man in Charge : </span>
-                                  <span style={{ fontWeight: 'bold', fontSize: '15px', color: '#44403c', lineHeight: 1 }}>{inCharge.gunman.name}</span>
-                                </div>
-                              </td>
-                              {inCharge.gunman.phone && (
-                                <td style={{ verticalAlign: 'baseline' }}>
-                                  <div style={{ display: 'flex', alignItems: 'baseline' }}>
-                                    <span style={{ fontWeight: 'normal', color: '#292524', fontSize: '12px', marginRight: '4px' }}>Phone : </span>
-                                    <a href={`tel:${inCharge.gunman.phone}`} style={{ color: '#2563eb', textDecoration: 'none', fontWeight: 'bold', fontSize: '15px', lineHeight: 1 }}>{inCharge.gunman.phone}</a>
-                                  </div>
-                                </td>
-                              )}
-                            </tr>
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
+                  {/* PA and Gunman details removed */}
 
                   {/* Table for this Date */}
                   <table className="w-full text-center border-separate border-spacing-0 bg-white border-t border-l border-stone-400">
@@ -2417,6 +2424,9 @@ User said: "${transcript}"`
                         <th className="pt-1.5 pb-3 px-3 font-bold text-[12px] tracking-wide border-b border-r border-stone-400 align-middle">
                           {printConfig.viewMode === 'schedule' ? 'Programme' : 'Description'}
                         </th>
+                        {printConfig.viewMode === 'schedule' && (
+                          <th className="pt-1.5 pb-3 px-3 font-bold text-[12px] tracking-wide border-b border-r border-stone-400 w-20 align-middle">Location</th>
+                        )}
                       </tr>
                     </thead>
                     <tbody className="bg-white">
@@ -2453,6 +2463,21 @@ User said: "${transcript}"`
                               </div>
                               {p.type === 'todo' && p.link && <div className="font-normal break-all mt-1">{p.link}</div>}
                             </td>
+                            {printConfig.viewMode === 'schedule' && (
+                              <td className="pt-2 pb-4 px-3 align-middle text-center border-b border-r border-stone-400">
+                                {p.locationLink ? (
+                                  <a 
+                                    href={p.locationLink.startsWith('http') ? p.locationLink : `https://${p.locationLink}`} 
+                                    target="_blank" rel="noopener noreferrer" 
+                                    className="text-blue-600 no-underline text-xs font-medium block leading-tight text-center"
+                                  >
+                                    View<br/>Location
+                                  </a>
+                                ) : (
+                                  <span className="text-stone-300 text-xs">—</span>
+                                )}
+                              </td>
+                            )}
                           </tr>
                         );
                       })}

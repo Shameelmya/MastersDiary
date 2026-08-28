@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
       manifest: {
-        name: 'Minister Schedule & Notes',
-        short_name: 'MinisterApp',
+        name: 'Master\'s Diary',
+        short_name: 'MastersDiary',
         description: 'Secure Offline Schedule and Notes App',
         theme_color: '#ffffff',
         background_color: '#ffffff',
