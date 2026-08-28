@@ -7,22 +7,24 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
+      includeAssets: ['minister.png'],
       manifest: {
         name: 'Master\'s Diary',
         short_name: 'MastersDiary',
         description: 'Secure Offline Schedule and Notes App',
-        theme_color: '#ffffff',
+        theme_color: '#4a3b32',
         background_color: '#ffffff',
         display: 'standalone',
+        start_url: '/',
+        scope: '/',
         icons: [
           {
-            src: 'pwa-192x192.png',
+            src: 'minister.png',
             sizes: '192x192',
             type: 'image/png'
           },
           {
-            src: 'pwa-512x512.png',
+            src: 'minister.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any maskable'

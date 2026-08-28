@@ -738,12 +738,12 @@ const CalendarModal = ({ isOpen, onClose, selectedDate, onSelectDate }) => {
   );
 };
 
-const PrintModal = ({ isOpen, onClose, onPrint, viewMode, currentDate, programsCache, inChargeCache }) => {
+const PrintModal = ({ isOpen, onClose, onPrint, viewMode, currentDate, programsCache }) => {
   const [step, setStep] = useState('mode'); // 'mode', 'dates', 'programs'
   const [selectedDates, setSelectedDates] = useState([]);
   const [viewDate, setViewDate] = useState(new Date());
   
-  const [fetchedData, setFetchedData] = useState({ programs: {}, inCharge: {}, sortedDates: [] });
+  const [fetchedData, setFetchedData] = useState({ programs: {}, sortedDates: [] });
   const [selectedIds, setSelectedIds] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isExportingModal, setIsExportingModal] = useState(false);
@@ -754,7 +754,7 @@ const PrintModal = ({ isOpen, onClose, onPrint, viewMode, currentDate, programsC
       setStep('mode');
       setSelectedDates([]);
       setViewDate(currentDate || new Date());
-      setFetchedData({ programs: {}, inCharge: {}, sortedDates: [] });
+      setFetchedData({ programs: {}, sortedDates: [] });
       setSelectedIds([]);
       setIsLoading(false);
       setIsExportingModal(false);
@@ -786,7 +786,6 @@ const PrintModal = ({ isOpen, onClose, onPrint, viewMode, currentDate, programsC
     setIsLoading(true);
     try {
       const programsByDate = {};
-      const inChargeByDate = {};
       const allSelectedIds = [];
 
       await Promise.all(dates.map(async (dStr) => {
@@ -814,30 +813,10 @@ const PrintModal = ({ isOpen, onClose, onPrint, viewMode, currentDate, programsC
         
         programsByDate[dStr] = relevant;
         allSelectedIds.push(...relevant.map(p => p.id));
-
-        let icData = inChargeCache?.[dStr];
-        if (icData === undefined) {
-          try {
-            const icSnap = await getDoc(doc(db, 'in_charge', dStr));
-            icData = icSnap.exists() ? icSnap.data() : null;
-          } catch (err) {
-            console.error("Error fetching in_charge:", err);
-            icData = null;
-          }
-        }
-
-        if (icData) {
-          inChargeByDate[dStr] = icData;
-        } else {
-          inChargeByDate[dStr] = {
-            pa: { type: 'Adv Hisham', name: 'Adv Hisham', phone: '9744660071' },
-            gunman: { type: 'Yasar', name: 'Yasar', phone: '9947700895' }
-          };
-        }
       }));
 
       const sortedDates = [...dates].sort();
-      setFetchedData({ programs: programsByDate, inCharge: inChargeByDate, sortedDates });
+      setFetchedData({ programs: programsByDate, sortedDates });
       setSelectedIds(allSelectedIds);
     } catch (e) {
       console.error(e);
@@ -862,8 +841,7 @@ const PrintModal = ({ isOpen, onClose, onPrint, viewMode, currentDate, programsC
 
     onPrint({ 
       groupedPrograms: filteredProgramsByDate, 
-      inChargeByDate: fetchedData.inCharge,
-      sortedDates: fetchedData.sortedDates.filter(d => filteredProgramsByDate[d] && filteredProgramsByDate[d].length > 0),
+      sortedDates: fetchedData.sortedDates,
       viewMode 
     });
     setTimeout(() => onClose(), 1000);
@@ -1533,116 +1511,13 @@ const SettingsModal = ({ isOpen, onClose }) => {
   );
 };
 
-const InChargeModal = ({ isOpen, onClose, inChargeInfo, dateStr }) => {
-  const [localInfo, setLocalInfo] = useState(inChargeInfo);
-  const [isSaving, setIsSaving] = useState(false);
-
-  useEffect(() => {
-    if (isOpen) setLocalInfo(inChargeInfo);
-  }, [isOpen, inChargeInfo]);
-
-  const handleSave = async () => {
-    setIsSaving(true);
-    try {
-      await setDoc(doc(db, 'in_charge', dateStr), localInfo);
-      onClose();
-    } catch (e) {
-      console.error(e);
-      alert("Failed to save. Please try again.");
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const updateField = (section, field, value) => {
-    setLocalInfo(prev => ({
-      ...prev,
-      [section]: { ...prev[section], [field]: value }
-    }));
-  };
-
-  const paOptions = [
-    { label: 'Adv Hisham', name: 'Adv Hisham', phone: '9744660071' },
-    { label: 'Other', name: '', phone: '' }
-  ];
-
-  const gunmanOptions = [
-    { label: 'Yasar', name: 'Yasar', phone: '9947700895' },
-    { label: 'Lineesh', name: 'Lineesh', phone: '9562640263' },
-    { label: 'Shaji', name: 'Shaji', phone: '9495179483' },
-    { label: 'Other', name: '', phone: '' }
-  ];
-
-  return (
-    <Modal isOpen={isOpen} onClose={onClose} title="In Charge Details">
-      <div className="space-y-6">
-        {/* PA Section */}
-        <div>
-          <label className="block text-sm font-bold text-stone-700 mb-2">PA In Charge</label>
-          <div className="grid grid-cols-2 gap-2 mb-3">
-            {paOptions.map(opt => (
-              <label key={opt.label} className={`flex items-center p-3 border rounded-xl cursor-pointer transition-all ${localInfo.pa.type === opt.label ? 'border-[#4a3b32] bg-stone-50' : 'border-stone-200'}`}>
-                <input 
-                  type="radio" 
-                  checked={localInfo.pa.type === opt.label} 
-                  onChange={() => setLocalInfo(prev => ({ ...prev, pa: { type: opt.label, name: opt.name, phone: opt.phone } }))}
-                  className="w-4 h-4 text-[#4a3b32] focus:ring-[#4a3b32] border-stone-300 flex-shrink-0"
-                />
-                <div className="ml-3">
-                  <span className={`text-sm font-medium block ${localInfo.pa.type === opt.label ? 'text-[#4a3b32]' : 'text-stone-700'}`}>{opt.label}</span>
-                  {opt.phone && <span className={`text-[10px] block ${localInfo.pa.type === opt.label ? 'text-[#4a3b32]/80' : 'text-stone-500'}`}>{opt.phone}</span>}
-                </div>
-              </label>
-            ))}
-          </div>
-          {localInfo.pa.type === 'Other' && (
-            <div className="flex flex-col gap-2">
-              <input type="text" placeholder="Name" value={localInfo.pa.name} onChange={e => updateField('pa', 'name', e.target.value)} className="w-full px-3 py-2 border border-stone-200 rounded-lg text-sm focus:border-[#4a3b32] outline-none" />
-              <input type="tel" placeholder="Phone" value={localInfo.pa.phone} onChange={e => updateField('pa', 'phone', e.target.value)} className="w-full px-3 py-2 border border-stone-200 rounded-lg text-sm focus:border-[#4a3b32] outline-none" />
-            </div>
-          )}
-        </div>
-
-        {/* Gunman Section */}
-        <div>
-          <label className="block text-sm font-bold text-stone-700 mb-2">Gunman In Charge</label>
-          <div className="grid grid-cols-2 gap-2 mb-3">
-            {gunmanOptions.map(opt => (
-              <label key={opt.label} className={`flex items-center p-3 border rounded-xl cursor-pointer transition-all ${localInfo.gunman.type === opt.label ? 'border-[#4a3b32] bg-stone-50' : 'border-stone-200'}`}>
-                <input 
-                  type="radio" 
-                  checked={localInfo.gunman.type === opt.label} 
-                  onChange={() => setLocalInfo(prev => ({ ...prev, gunman: { type: opt.label, name: opt.name, phone: opt.phone } }))}
-                  className="w-4 h-4 text-[#4a3b32] focus:ring-[#4a3b32] border-stone-300 flex-shrink-0"
-                />
-                <div className="ml-3">
-                  <span className={`text-sm font-medium block ${localInfo.gunman.type === opt.label ? 'text-[#4a3b32]' : 'text-stone-700'}`}>{opt.label}</span>
-                  {opt.phone && <span className={`text-[10px] block ${localInfo.gunman.type === opt.label ? 'text-[#4a3b32]/80' : 'text-stone-500'}`}>{opt.phone}</span>}
-                </div>
-              </label>
-            ))}
-          </div>
-          {localInfo.gunman.type === 'Other' && (
-            <div className="flex flex-col gap-2">
-              <input type="text" placeholder="Name" value={localInfo.gunman.name} onChange={e => updateField('gunman', 'name', e.target.value)} className="w-full px-3 py-2 border border-stone-200 rounded-lg text-sm focus:border-[#4a3b32] outline-none" />
-              <input type="tel" placeholder="Phone" value={localInfo.gunman.phone} onChange={e => updateField('gunman', 'phone', e.target.value)} className="w-full px-3 py-2 border border-stone-200 rounded-lg text-sm focus:border-[#4a3b32] outline-none" />
-            </div>
-          )}
-        </div>
-
-        <button onClick={handleSave} disabled={isSaving} className="w-full py-3.5 bg-[#4a3b32] text-white rounded-xl font-medium hover:bg-[#3a2e26] transition-colors disabled:opacity-50">
-          {isSaving ? 'Saving...' : 'Save Details'}
-        </button>
-      </div>
-    </Modal>
-  );
-};
+// InChargeModal removed - not needed for MLA app
 
 const MainApp = () => {
   const { user, logout } = useContext(AuthContext);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [programsCache, setProgramsCache] = useState({});
-  const [inChargeCache, setInChargeCache] = useState({});
+
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   
@@ -1671,7 +1546,7 @@ const MainApp = () => {
   const [voicePrefill, setVoicePrefill] = useState(null);
   const [isExporting, setIsExporting] = useState(false);
   
-  const [isInChargeOpen, setIsInChargeOpen] = useState(false);
+
 
   const recognitionRef = useRef(null);
   const transcriptRef = useRef('');
@@ -1689,13 +1564,13 @@ const MainApp = () => {
       if (hash !== '#edit' && editProgram) setEditProgram(null);
       if (hash !== '#calendar' && isCalendarOpen) setIsCalendarOpen(false);
       if (hash !== '#export' && isPrintOpen) setIsPrintOpen(false);
-      if (hash !== '#incharge' && isInChargeOpen) setIsInChargeOpen(false);
+
       if (hash !== '#settings' && isSettingsOpen) setIsSettingsOpen(false);
       if (hash !== '#logout' && isLogoutConfirmOpen) setIsLogoutConfirmOpen(false);
     };
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
-  }, [isAddOpen, editProgram, isCalendarOpen, isPrintOpen, isInChargeOpen, isSettingsOpen, isLogoutConfirmOpen]);
+  }, [isAddOpen, editProgram, isCalendarOpen, isPrintOpen, isSettingsOpen, isLogoutConfirmOpen]);
 
   const openModal = (hash, setter, value = true) => {
     setter(value);
@@ -1715,27 +1590,16 @@ const MainApp = () => {
       const data = [];
       snapshot.forEach(doc => data.push({ id: doc.id, ...doc.data() }));
       setProgramsCache(prev => ({ ...prev, [dateStr]: data }));
-    }, (err) => {
-      console.error("Firestore programs error:", err);
-    });
-
-    const inChargeUnsubscribe = onSnapshot(doc(db, 'in_charge', dateStr), (docSnap) => {
-      if (docSnap.exists()) {
-        setInChargeCache(prev => ({ ...prev, [dateStr]: docSnap.data() }));
-      } else {
-        setInChargeCache(prev => ({ ...prev, [dateStr]: null }));
-      }
       setIsLoading(false);
       setIsRefreshing(false);
     }, (err) => {
-      console.error("Firestore in_charge error:", err);
+      console.error("Firestore programs error:", err);
       setIsLoading(false);
       setIsRefreshing(false);
     });
     
     return () => {
       unsubscribe();
-      inChargeUnsubscribe();
     };
   }, [dateStr]);
 
@@ -2335,18 +2199,9 @@ User said: "${transcript}"`
           viewMode={viewMode}
           currentDate={currentDate}
           programsCache={programsCache}
-          inChargeCache={inChargeCache}
         />
 
-        <InChargeModal 
-          isOpen={isInChargeOpen}
-          onClose={() => closeModal('#incharge', setIsInChargeOpen)}
-          inChargeInfo={inChargeCache[dateStr] || {
-            pa: { type: 'Adv Hisham', name: 'Adv Hisham', phone: '9744660071' },
-            gunman: { type: 'Yasar', name: 'Yasar', phone: '9947700895' }
-          }}
-          dateStr={dateStr}
-        />
+
 
         <CalendarModal 
           isOpen={isCalendarOpen} 
