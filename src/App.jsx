@@ -1064,7 +1064,7 @@ const ProgramCard = ({ program }) => {
       
       {/* Priority Indicator strip on the left */}
       {permissions.canViewPriority && (
-        <div className={`absolute left-0 top-0 bottom-0 w-[74px] sm:w-[88px] ${
+        <div className={`absolute left-0 top-0 bottom-0 w-[92px] sm:w-[108px] ${
           program.completed ? 'bg-stone-100' :
           priorityName === 'high' ? 'bg-[#c24141]' :
           priorityName === 'medium' ? 'bg-[#d97706]' : 'bg-[#208f5a]'
@@ -2242,8 +2242,8 @@ User said: "${transcript}"`
           <div className="w-[640px] mx-auto bg-white text-black p-8 font-sans" id="pdf-export-content">
             {/* Main Header */}
             <div className="mb-4 flex flex-col items-center border-b border-stone-200 pb-4">
-              <h1 className="text-3xl font-bold tracking-tight text-[#4a3b32] mb-1.5">MA Razak Master</h1>
-              <h2 className="text-base font-normal text-stone-600 mb-1">MLA</h2>
+              <h1 className="text-3xl font-bold tracking-tight text-[#4a3b32] mb-1">MA Razak Master MLA</h1>
+              <h2 className="text-base font-normal text-stone-600 mb-1">Kunnamangalam Constituency</h2>
               <h3 className="text-lg font-bold text-stone-900">
                 {printConfig.viewMode === 'todo' ? 'To-Do List' : 'Programme Schedule'}
               </h3>
@@ -2269,14 +2269,14 @@ User said: "${transcript}"`
 
                   {/* Contact Details */}
                   {printConfig.viewMode === 'schedule' && (
-                    <div style={{ display: 'flex', gap: '24px', marginBottom: '10px', fontSize: '12px', color: '#44403c' }}>
+                    <div style={{ display: 'flex', gap: '32px', marginBottom: '12px', fontSize: '14px', color: '#44403c', justifyContent: 'center' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span style={{ fontWeight: '600', color: '#292524' }}>Office :</span>
-                        <a href="tel:9747022928" style={{ color: '#1d4ed8', textDecoration: 'none', fontWeight: '500' }}>9747022928</a>
+                        <span style={{ fontWeight: '700', color: '#292524' }}>Office :</span>
+                        <a href="tel:9747022928" style={{ color: '#1d4ed8', textDecoration: 'none', fontWeight: '600' }}>9747022928</a>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span style={{ fontWeight: '600', color: '#292524' }}>Staff on Duty :</span>
-                        <a href="tel:9847558582" style={{ color: '#1d4ed8', textDecoration: 'none', fontWeight: '500' }}>9847558582</a>
+                        <span style={{ fontWeight: '700', color: '#292524' }}>Staff on Duty :</span>
+                        <a href="tel:9847558582" style={{ color: '#1d4ed8', textDecoration: 'none', fontWeight: '600' }}>9847558582</a>
                       </div>
                     </div>
                   )}
