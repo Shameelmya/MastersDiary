@@ -2267,7 +2267,19 @@ User said: "${transcript}"`
                     </div>
                   </div>
 
-                  {/* PA and Gunman details removed */}
+                  {/* Contact Details */}
+                  {printConfig.viewMode === 'schedule' && (
+                    <div style={{ display: 'flex', gap: '24px', marginBottom: '10px', fontSize: '12px', color: '#44403c' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span style={{ fontWeight: '600', color: '#292524' }}>Office :</span>
+                        <a href="tel:9747022928" style={{ color: '#1d4ed8', textDecoration: 'none', fontWeight: '500' }}>9747022928</a>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span style={{ fontWeight: '600', color: '#292524' }}>Staff on Duty :</span>
+                        <a href="tel:9847558582" style={{ color: '#1d4ed8', textDecoration: 'none', fontWeight: '500' }}>9847558582</a>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Table for this Date */}
                   <table className="w-full text-center border-separate border-spacing-0 bg-white border-t border-l border-stone-400">
